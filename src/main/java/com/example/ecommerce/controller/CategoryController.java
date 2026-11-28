@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.ecommerce.entity.Category;
 import com.example.ecommerce.service.CategoryService;
 
+import jakarta.validation.Valid;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -34,8 +36,7 @@ public class CategoryController {
     }
 
     @PostMapping("/addCategory")
-    public ResponseEntity<Category> addCategory(@RequestBody Category entity) {
-
+    public ResponseEntity<Category> addCategory(@Valid @RequestBody Category entity) {
         return ResponseEntity.status(HttpStatusCode.valueOf(200)).body(categoryService.addCategory(entity));
     }
 

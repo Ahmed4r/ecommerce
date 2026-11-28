@@ -40,6 +40,10 @@ public class CategoryService {
 
     // add
     public Category addCategory(Category category) {
+        if (category.getName().isBlank()) {
+            throw new IllegalArgumentException("Category name cannot be null or blank");
+
+        }
 
         return categoryRepository.save(category);
     }

@@ -1,10 +1,7 @@
 package com.example.ecommerce.service;
 
 import java.util.List;
-import java.util.Optional;
-
 import org.springframework.stereotype.Service;
-
 import com.example.ecommerce.entity.Category;
 import com.example.ecommerce.exceptions.ResourceNotFoundException;
 import com.example.ecommerce.repository.CategoryRepository;

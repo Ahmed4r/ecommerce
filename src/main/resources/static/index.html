@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>E-Commerce Store Manager</h1>
+    <nav class="tabs">
+      <button class="tab active" data-tab="products">Products</button>
+      <button class="tab" data-tab="categories">Categories</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Products Section -->
+    <section id="products-section" class="panel">
+      <div class="panel-header">
+        <h2>Products</h2>
+        <button id="refresh-products" class="btn secondary">Refresh</button>
+      </div>
+
+      <form id="product-form" class="card form-grid">
+        <input type="hidden" id="product-id" />
+        <label>
+          Name *
+          <input type="text" id="product-name" required maxlength="50" placeholder="e.g. Wireless Mouse" />
+        </label>
+        <label>
+          Price *
+          <input type="number" id="product-price" required min="0" step="0.01" placeholder="29.99" />
+        </label>
+        <label>
+          Stock
+          <input type="number" id="product-stock" min="0" value="0" />
+        </label>
+        <label>
+          Category *
+          <select id="product-category" required>
+            <option value="">Select category...</option>
+          </select>
+        </label>
+        <label class="full">
+          Description
+          <input type="text" id="product-description" placeholder="Optional description" />
+        </label>
+        <div class="form-actions full">
+          <button type="submit" class="btn primary" id="product-submit-btn">Add Product</button>
+          <button type="button" class="btn secondary hidden" id="product-cancel-btn">Cancel</button>
+        </div>
+      </form>
+
+      <div class="table-wrap card">
+        <div class="pagination-bar">
+          <div class="pagination-controls">
+            <label>
+              Search
+              <input type="text" id="product-search-name" placeholder="Product name..." />
+            </label>
+            <label>
+              Min $
+              <input type="number" id="product-min-price" min="0" step="0.01" placeholder="0" style="width: 80px;" />
+            </label>
+            <label>
+              Max $
+              <input type="number" id="product-max-price" min="0" step="0.01" placeholder="999" style="width: 80px;" />
+            </label>
+            <label>
+              Category
+              <select id="product-category-filter">
+                <option value="">All Categories</option>
+              </select>
+            </label>
+            <label>
+              Sort by
+              <select id="product-sort-by">
+                <option value="createdAt" selected>Created At</option>
+                <option value="name">Name</option>
+                <option value="price">Price</option>
+                <option value="stock">Stock</option>
+              </select>
+            </label>
+            <label>
+              Order
+              <select id="product-sort-dir">
+                <option value="asc">Asc</option>
+                <option value="desc">Desc</option>
+              </select>
+            </label>
+            <label>
+              Per page
+              <select id="product-page-size">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+              </select>
+            </label>
+          </div>
+          <div class="pagination-nav">
+            <button type="button" id="prev-page-btn" class="btn secondary">Prev</button>
+            <span id="page-info">Page 1 of 1</span>
+            <button type="button" id="next-page-btn" class="btn secondary">Next</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Description</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="products-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories-section" class="panel hidden">
+      <div class="panel-header">
+        <h2>Categories</h2>
+        <button id="refresh-categories" class="btn secondary">Refresh</button>
+      </div>
+
+      <form id="category-form" class="card form-grid">
+        <input type="hidden" id="category-id" />
+        <label>
+          Name *
+          <input type="text" id="category-name" required placeholder="e.g. Electronics" />
+        </label>
+        <label>
+          Description
+          <input type="text" id="category-description" placeholder="Optional description" />
+        </label>
+        <div class="form-actions full">
+          <button type="submit" class="btn primary" id="category-submit-btn">Add Category</button>
+          <button type="button" class="btn secondary hidden" id="category-cancel-btn">Cancel</button>
+        </div>
+      </form>
+
+      <div class="table-wrap card">
+        <div class="pagination-bar">
+          <div class="pagination-controls">
+            <label>
+              Search
+              <input type="text" id="product-search-name" placeholder="Product name..." />
+            </label>
+            <label>
+              Min $
+              <input type="number" id="product-min-price" min="0" step="0.01" placeholder="0" style="width: 80px;" />
+            </label>
+            <label>
+              Max $
+              <input type="number" id="product-max-price" min="0" step="0.01" placeholder="999" style="width: 80px;" />
+            </label>
+            <label>
+              Category
+              <select id="product-category-filter">
+                <option value="">All Categories</option>
+              </select>
+            </label>
+            <label>
+              Sort by
+              <select id="product-sort-by">
+                <option value="createdAt" selected>Created At</option>
+                <option value="name">Name</option>
+                <option value="price">Price</option>
+                <option value="stock">Stock</option>
+              </select>
+            </label>
+            <label>
+              Order
+              <select id="product-sort-dir">
+                <option value="asc">Asc</option>
+                <option value="desc">Desc</option>
+              </select>
+            </label>
+            <label>
+              Per page
+              <select id="product-page-size">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+              </select>
+            </label>
+          </div>
+          <div class="pagination-nav">
+            <button type="button" id="prev-page-btn" class="btn secondary">Prev</button>
+            <span id="page-info">Page 1 of 1</span>
+            <button type="button" id="next-page-btn" class="btn secondary">Next</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="categories-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

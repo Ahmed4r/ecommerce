@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -37,7 +38,8 @@ public class CategoryController {
 
     @PostMapping("/addCategory")
     public ResponseEntity<Category> addCategory(@Valid @RequestBody Category entity) {
-        return ResponseEntity.status(HttpStatusCode.valueOf(200)).body(categoryService.addCategory(entity));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(categoryService.addCategory(entity));
     }
 
     @DeleteMapping("/deleteCategory/{categoryId}")

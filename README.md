@@ -1,110 +1,51 @@
-# E-commerce Backend
+# E-Commerce Backend & Admin Dashboard
 
-A RESTful E-commerce backend application built with Java and Spring Boot.
-
-The project focuses on building a maintainable backend system following layered architecture and real-world software development practices.
+A full-stack E-Commerce REST API built with **Java 21**, **Spring Boot**, **Spring Data JPA**, **Hibernate**, and **PostgreSQL**, paired with a lightweight **HTML / CSS / JavaScript** admin dashboard.
 
 ## Tech Stack
 
-- Java 21
-- Spring Boot
-- Spring Data JPA
-- Hibernate
-- PostgreSQL
-- Maven
-- REST API
+- **Backend:** Java 21, Spring Boot, Spring Web, Spring Data JPA, Hibernate, Bean Validation
+- **Database:** PostgreSQL
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (Fetch API)
+- **Build Tool:** Maven
 
-## Architecture
+## Features
 
-The application follows a layered architecture:
+- **Category Management:** Full CRUD with unique category names and automatic timestamps.
+- **Product Management:**
+  - Full CRUD with Bean Validation (`@NotBlank`, `@PositiveOrZero`, `@Size`).
+  - Pagination & sorting (`pageNumber`, `pageSize`, `sortBy`, `direction`).
+  - Dynamic filtering & search using **JPA Specifications** (filter by name, price range, and category).
+- **Customer Management:** Full CRUD with email validation and uniqueness.
+- **Inventory Management:** Track and update product stock levels (`OneToOne` with `Product`).
+- **Cart & Cart Items:**
+  - Create carts per customer.
+  - Add, view, update quantity, and remove cart items.
+  - Stock validation against `Inventory` (`InsufficientStockException`).
+- **Order Management:** Create orders per customer, update order status, and manage order items.
+- **Global Exception Handling:** Centralized `@RestControllerAdvice` returning structured JSON error responses (`404 Not Found`, `400 Bad Request`, `409 Conflict`).
 
-- **Controller Layer:** Handles HTTP requests and responses.
-- **Service Layer:** Contains business logic.
-- **Repository Layer:** Handles database operations.
-- **Entity Layer:** Represents database entities.
-- **DTO Layer:** Handles API request and response objects.
+## API Endpoints
 
-## Core Features
-
-- [ ] Category Management
-- [ ] Product Management
-- [ ] Customer Management
-- [ ] Shopping Cart
-- [ ] Order Management
-- [ ] Inventory Management
-- [ ] Product Search and Filtering
-- [ ] Pagination and Sorting
-- [ ] Transaction Management
-- [ ] Validation and Global Exception Handling
-- [ ] Database Performance Optimization
-
-## Project Structure
-
-```text
-src/main/java/com/example/ecommerce/
-│
-├── controller/
-├── service/
-├── repository/
-├── entity/
-├── dto/
-├── mapper/
-├── exception/
-└── specification/
-```
-
-The structure will evolve as the project grows.
+| Module | Base Path | Highlights |
+|---|---|---|
+| Categories | `/api/v1/category` | `GET /getAllCategory`, `GET /getCategoryById/{id}`, `POST /addCategory`, `PUT /updateCategory/{id}`, `DELETE /deleteCategory/{categoryId}` |
+| Products | `/api/v1/products` | `GET` (paginated), `GET /search` (JPA Specifications), `GET /category/{categoryId}`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Customers | `/api/v1/customers` | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Inventory | `/api/v1/inventory` | `GET`, `GET /{id}`, `GET /product/{productId}`, `POST`, `PUT /{id}?quantity=...`, `DELETE /{id}` |
+| Carts | `/api/v1/carts` | `GET`, `GET /{id}`, `GET /customer/{customerId}`, `POST /customer/{customerId}`, `GET /{cartId}/items`, `POST /{cartId}/items`, `PUT /{cartId}/items/{itemId}?quantity=...`, `DELETE /{cartId}/items/{itemId}` |
+| Orders | `/api/v1/orders` | `GET`, `GET /{id}`, `GET /customer/{customerId}`, `POST /customer/{customerId}`, `PUT /{id}/status?status=...`, `DELETE /{id}` |
 
 ## Getting Started
 
 ### Prerequisites
+- Java 21+
+- PostgreSQL running on `localhost:5432` with database `ecommerce_db`
 
-- Java 21
-- Maven
-- PostgreSQL
-
-### Setup
-
-1. Clone the repository:
-
-```bash
-git clone <repository-url>
-```
-
-2. Navigate to the project directory:
-
-```bash
-cd ecommerce
-```
-
-3. Configure PostgreSQL database credentials in `application.properties`.
-
-4. Run the application:
-
+### Run the Application
 ```bash
 ./mvnw spring-boot:run
 ```
+*(On Windows PowerShell: `.\mvnw.cmd spring-boot:run`)*
 
-On Windows:
-
-```bash
-mvnw.cmd spring-boot:run
-```
-
-## Development Workflow
-
-The project follows a structured development workflow:
-
-- Jira for task management and sprint planning.
-- Git and GitHub for version control.
-- Feature branches for individual tasks.
-- Pull Requests and code reviews.
-- Postman for manual API verification.
-
-## Project Scope
-
-This project is developed as a modular monolith.
-
-Payment gateway integration, microservices, and authentication are outside the initial development scope.
-
-Spring Security and JWT will be introduced in a later development phase.
+Then open **`http://localhost:8080/`** in your browser to use the Admin Dashboard.

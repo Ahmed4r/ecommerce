@@ -667,11 +667,26 @@ window.viewCartItems = async function (cartId) {
           <td>$${item.product ? Number(item.product.price).toFixed(2) : "0.00"}</td>
           <td>${item.quantity}</td>
           <td class="actions-cell">
+            <button class="btn edit" onclick="updateCartItemQty(${cartId}, ${item.id}, ${item.quantity})">Update Qty</button>
             <button class="btn danger" onclick="deleteCartItem(${cartId}, ${item.id})">Delete</button>
           </td>
         </tr>`
       )
       .join("");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+};
+
+window.updateCartItemQty = async function (cartId, itemId, currentQty) {
+  const val = prompt("Enter new quantity:", currentQty);
+  if (val === null) return;
+  try {
+    await apiRequest(`${API_BASE}/carts/${cartId}/items/${itemId}?quantity=${encodeURIComponent(val)}`, {
+      method: "PUT",
+    });
+    showToast("Cart item quantity updated");
+    await viewCartItems(cartId);
   } catch (err) {
     showToast(err.message, "error");
   }

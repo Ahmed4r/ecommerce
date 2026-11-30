@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.ecommerce.dto.RequestCartItem;
@@ -18,6 +19,7 @@ import com.example.ecommerce.entity.CartItem;
 import com.example.ecommerce.service.CartService;
 
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
 @RequestMapping("/api/v1/carts")
@@ -73,5 +75,13 @@ public class CartController {
     public ResponseEntity<Void> deleteCartItem(@PathVariable Long cartId, @PathVariable Long itemId) {
         cartService.deleteItemById(cartId, itemId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{cartId}/items/{itemId}")
+    public ResponseEntity<CartItem> updateCartQuantity(
+            @PathVariable Long cartId,
+            @PathVariable Long itemId,
+            @RequestParam Integer quantity) {
+        return ResponseEntity.ok(cartService.updateQuantity(cartId, itemId, quantity));
     }
 }

@@ -9,6 +9,7 @@ import com.example.ecommerce.dto.RequestCartItem;
 import com.example.ecommerce.entity.Cart;
 import com.example.ecommerce.entity.CartItem;
 import com.example.ecommerce.entity.Customer;
+import com.example.ecommerce.entity.Inventory;
 import com.example.ecommerce.entity.Product;
 import com.example.ecommerce.exceptions.CartAlreadyExistsException;
 import com.example.ecommerce.exceptions.InsufficientStockException;
@@ -120,5 +121,31 @@ public class CartService {
             throw new ResourceNotFoundException("CartItem " + itemId + " does not belong to Cart " + cartId);
         }
         cartItemRepository.delete(item);
+    }
+
+    public CartItem updateQuantity(Long cartId, Long itemId, Integer newQuantity) {
+        if (newQuantity == null || newQuantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than 0");
+        }
+
+        CartItem item = cartItemRepository.findById(itemId)
+                .orElseThrow(() -> new ResourceNotFoundException("CartItem not found with id: " + itemId));
+
+        if (!item.getCart().getId().equals(cartId)) {
+            throw new ResourceNotFoundException("CartItem " + itemId + " does not belong to Cart " + cartId);
+        }
+
+        int availableStock = inventoryRepository.findByProductProductId(item.getProduct().getProductId())
+                .map(Inventory::getQuantity)
+                .orElse(0);
+
+        if (newQuantity > availableStock) {
+            throw new InsufficientStockException(
+                    "Not enough stock for product: " + item.getProduct().getName()
+                            + " (available: " + availableStock + ")");
+        }
+
+        item.setQuantity(newQuantity);
+        return cartItemRepository.save(item);
     }
 }

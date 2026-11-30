@@ -8,4 +8,9 @@ import com.example.ecommerce.entity.Cart;
 
 public interface CartRepository extends JpaRepository<Cart, Long> {
     Optional<Cart> findByCustomerId(Long customerId);
+
+    boolean existsByCustomerId(Long customerId);
+
+    
+
 }

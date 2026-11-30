@@ -326,6 +326,28 @@
         </div>
       </form>
 
+      <form id="cart-item-form" class="card form-grid">
+        <label>
+          Cart *
+          <select id="cart-item-cart" required>
+            <option value="">Select cart...</option>
+          </select>
+        </label>
+        <label>
+          Product *
+          <select id="cart-item-product" required>
+            <option value="">Select product...</option>
+          </select>
+        </label>
+        <label>
+          Quantity *
+          <input type="number" id="cart-item-quantity" required min="1" value="1" />
+        </label>
+        <div class="form-actions full">
+          <button type="submit" class="btn primary">Add Item to Cart</button>
+        </div>
+      </form>
+
       <div class="table-wrap card">
         <table>
           <thead>
@@ -337,6 +359,22 @@
             </tr>
           </thead>
           <tbody id="carts-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="cart-items-card" class="table-wrap card hidden">
+        <h3 id="cart-items-title" style="margin-bottom: 0.75rem;">Cart Items</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Item ID</th>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="cart-items-tbody"></tbody>
         </table>
       </div>
     </section>

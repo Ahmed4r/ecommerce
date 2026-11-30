@@ -489,11 +489,14 @@ async function loadInventory() {
 }
 
 function populateInventoryProducts() {
-  const cur = inventoryProductSelect.value;
-  inventoryProductSelect.innerHTML =
-    `<option value="">Select product...</option>` +
-    productsCache.map((p) => `<option value="${p.productId}">${escapeHtml(p.name)}</option>`).join("");
-  if (cur) inventoryProductSelect.value = cur;
+  [inventoryProductSelect, document.getElementById("cart-item-product")].forEach((sel) => {
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML =
+      `<option value="">Select product...</option>` +
+      productsCache.map((p) => `<option value="${p.productId}">#${p.productId} - ${escapeHtml(p.name)}</option>`).join("");
+    if (cur) sel.value = cur;
+  });
 }
 
 function renderInventory(items) {
@@ -564,11 +567,29 @@ document.getElementById("refresh-inventory").addEventListener("click", loadInven
 // ================= CARTS =================
 const cartForm = document.getElementById("cart-form");
 const cartCustomerSelect = document.getElementById("cart-customer");
+const cartItemForm = document.getElementById("cart-item-form");
+const cartItemCartSelect = document.getElementById("cart-item-cart");
+const cartItemProductSelect = document.getElementById("cart-item-product");
+const cartItemQtyInput = document.getElementById("cart-item-quantity");
 
 async function loadCarts() {
   try {
     const carts = await apiRequest(`${API_BASE}/carts`);
     const tbody = document.getElementById("carts-tbody");
+    if (cartItemCartSelect) {
+      const cur = cartItemCartSelect.value;
+      cartItemCartSelect.innerHTML =
+        `<option value="">Select cart...</option>` +
+        carts
+          .map(
+            (c) =>
+              `<option value="${c.id}">Cart #${c.id} (${
+                c.customer ? escapeHtml(`${c.customer.firstName} ${c.customer.lastName}`) : "-"
+              })</option>`
+          )
+          .join("");
+      if (cur) cartItemCartSelect.value = cur;
+    }
     if (!carts.length) {
       tbody.innerHTML = `<tr><td colspan="4">No carts found.</td></tr>`;
       return;
@@ -581,6 +602,7 @@ async function loadCarts() {
           <td>${c.customer ? escapeHtml(`${c.customer.firstName} ${c.customer.lastName}`) : "-"}</td>
           <td>${c.createdAt ? new Date(c.createdAt).toLocaleString() : "-"}</td>
           <td class="actions-cell">
+            <button class="btn edit" onclick="viewCartItems(${c.id})">View Items</button>
             <button class="btn danger" onclick="deleteCart(${c.id})">Delete</button>
           </td>
         </tr>`
@@ -602,6 +624,69 @@ cartForm.addEventListener("submit", async (e) => {
     showToast(err.message, "error");
   }
 });
+
+cartItemForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const cartId = cartItemCartSelect.value;
+  try {
+    await apiRequest(`${API_BASE}/carts/${cartId}/items`, {
+      method: "POST",
+      body: JSON.stringify({
+        productId: Number(cartItemProductSelect.value),
+        quantity: Number(cartItemQtyInput.value),
+      }),
+    });
+    showToast("Item added to cart");
+    cartItemForm.reset();
+    cartItemQtyInput.value = 1;
+    await loadCarts();
+    await viewCartItems(cartId);
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+window.viewCartItems = async function (cartId) {
+  try {
+    const items = await apiRequest(`${API_BASE}/carts/${cartId}/items`);
+    const card = document.getElementById("cart-items-card");
+    const title = document.getElementById("cart-items-title");
+    const tbody = document.getElementById("cart-items-tbody");
+    title.textContent = `Cart #${cartId} Items`;
+    card.classList.remove("hidden");
+    if (!items.length) {
+      tbody.innerHTML = `<tr><td colspan="5">No items in this cart.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = items
+      .map(
+        (item) => `
+        <tr>
+          <td>${item.id}</td>
+          <td>${item.product ? `#${item.product.productId} - ${escapeHtml(item.product.name)}` : "-"}</td>
+          <td>$${item.product ? Number(item.product.price).toFixed(2) : "0.00"}</td>
+          <td>${item.quantity}</td>
+          <td class="actions-cell">
+            <button class="btn danger" onclick="deleteCartItem(${cartId}, ${item.id})">Delete</button>
+          </td>
+        </tr>`
+      )
+      .join("");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+};
+
+window.deleteCartItem = async function (cartId, itemId) {
+  if (!confirm("Remove this item from cart?")) return;
+  try {
+    await apiRequest(`${API_BASE}/carts/${cartId}/items/${itemId}`, { method: "DELETE" });
+    showToast("Item removed from cart");
+    await viewCartItems(cartId);
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+};
 
 window.deleteCart = async function (id) {
   if (!confirm("Delete this cart?")) return;

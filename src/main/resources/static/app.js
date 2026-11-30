@@ -32,8 +32,9 @@ document.querySelectorAll(".tab").forEach((btn) => {
     document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     const target = btn.dataset.tab;
-    document.getElementById("products-section").classList.toggle("hidden", target !== "products");
-    document.getElementById("categories-section").classList.toggle("hidden", target !== "categories");
+    ["products", "categories", "customers", "inventory", "carts", "orders"].forEach((tab) => {
+      document.getElementById(`${tab}-section`).classList.toggle("hidden", target !== tab);
+    });
   });
 });
 
@@ -209,6 +210,9 @@ async function loadProducts() {
     currentPage = page.number ?? 0;
     renderProducts(productsCache);
     updatePaginationUI(page);
+    if (typeof populateInventoryProducts === "function") {
+      populateInventoryProducts();
+    }
   } catch (err) {
     showToast(err.message, "error");
   }
@@ -351,3 +355,339 @@ function escapeHtml(str) {
 
 // Initial load
 loadCategories().then(loadProducts);
+
+// ================= CUSTOMERS =================
+const customerForm = document.getElementById("customer-form");
+const customerIdInput = document.getElementById("customer-id");
+const customerFirstInput = document.getElementById("customer-first-name");
+const customerLastInput = document.getElementById("customer-last-name");
+const customerEmailInput = document.getElementById("customer-email");
+const customerPhoneInput = document.getElementById("customer-phone");
+const customerAddressInput = document.getElementById("customer-address");
+const customerSubmitBtn = document.getElementById("customer-submit-btn");
+const customerCancelBtn = document.getElementById("customer-cancel-btn");
+let customersCache = [];
+
+async function loadCustomers() {
+  try {
+    customersCache = await apiRequest(`${API_BASE}/customers`);
+    renderCustomers(customersCache);
+    populateCustomerSelects(customersCache);
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+function renderCustomers(customers) {
+  const tbody = document.getElementById("customers-tbody");
+  if (!customers.length) {
+    tbody.innerHTML = `<tr><td colspan="6">No customers found.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = customers
+    .map(
+      (c) => `
+      <tr>
+        <td>${c.id}</td>
+        <td>${escapeHtml(c.firstName)} ${escapeHtml(c.lastName)}</td>
+        <td>${escapeHtml(c.email)}</td>
+        <td>${escapeHtml(c.phone || "-")}</td>
+        <td>${escapeHtml(c.address || "-")}</td>
+        <td class="actions-cell">
+          <button class="btn edit" onclick="editCustomer(${c.id})">Edit</button>
+          <button class="btn danger" onclick="deleteCustomer(${c.id})">Delete</button>
+        </td>
+      </tr>`
+    )
+    .join("");
+}
+
+function populateCustomerSelects(customers) {
+  ["cart-customer", "order-customer"].forEach((selectId) => {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML =
+      `<option value="">Select customer...</option>` +
+      customers.map((c) => `<option value="${c.id}">${escapeHtml(c.firstName)} ${escapeHtml(c.lastName)} (${escapeHtml(c.email)})</option>`).join("");
+    if (cur) sel.value = cur;
+  });
+}
+
+customerForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = customerIdInput.value;
+  const payload = {
+    firstName: customerFirstInput.value.trim(),
+    lastName: customerLastInput.value.trim(),
+    email: customerEmailInput.value.trim(),
+    phone: customerPhoneInput.value.trim(),
+    address: customerAddressInput.value.trim(),
+  };
+  try {
+    if (id) {
+      await apiRequest(`${API_BASE}/customers/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+      showToast("Customer updated");
+    } else {
+      await apiRequest(`${API_BASE}/customers`, { method: "POST", body: JSON.stringify(payload) });
+      showToast("Customer added");
+    }
+    resetCustomerForm();
+    await loadCustomers();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+window.editCustomer = function (id) {
+  const c = customersCache.find((x) => x.id === id);
+  if (!c) return;
+  customerIdInput.value = c.id;
+  customerFirstInput.value = c.firstName;
+  customerLastInput.value = c.lastName;
+  customerEmailInput.value = c.email;
+  customerPhoneInput.value = c.phone || "";
+  customerAddressInput.value = c.address || "";
+  customerSubmitBtn.textContent = "Update Customer";
+  customerCancelBtn.classList.remove("hidden");
+};
+
+window.deleteCustomer = async function (id) {
+  if (!confirm("Delete this customer?")) return;
+  try {
+    await apiRequest(`${API_BASE}/customers/${id}`, { method: "DELETE" });
+    showToast("Customer deleted");
+    await loadCustomers();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+};
+
+function resetCustomerForm() {
+  customerForm.reset();
+  customerIdInput.value = "";
+  customerSubmitBtn.textContent = "Add Customer";
+  customerCancelBtn.classList.add("hidden");
+}
+
+customerCancelBtn.addEventListener("click", resetCustomerForm);
+document.getElementById("refresh-customers").addEventListener("click", loadCustomers);
+
+// ================= INVENTORY =================
+const inventoryForm = document.getElementById("inventory-form");
+const inventoryProductSelect = document.getElementById("inventory-product");
+const inventoryQtyInput = document.getElementById("inventory-quantity");
+
+async function loadInventory() {
+  try {
+    const items = await apiRequest(`${API_BASE}/inventory`);
+    renderInventory(items);
+    populateInventoryProducts();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+function populateInventoryProducts() {
+  const cur = inventoryProductSelect.value;
+  inventoryProductSelect.innerHTML =
+    `<option value="">Select product...</option>` +
+    productsCache.map((p) => `<option value="${p.productId}">${escapeHtml(p.name)}</option>`).join("");
+  if (cur) inventoryProductSelect.value = cur;
+}
+
+function renderInventory(items) {
+  const tbody = document.getElementById("inventory-tbody");
+  if (!items.length) {
+    tbody.innerHTML = `<tr><td colspan="4">No inventory records found.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = items
+    .map(
+      (i) => `
+      <tr>
+        <td>${i.id}</td>
+        <td>${escapeHtml(i.product ? i.product.name : "-")}</td>
+        <td>${i.quantity}</td>
+        <td class="actions-cell">
+          <button class="btn edit" onclick="updateInventoryQty(${i.id}, ${i.quantity})">Update Qty</button>
+          <button class="btn danger" onclick="deleteInventory(${i.id})">Delete</button>
+        </td>
+      </tr>`
+    )
+    .join("");
+}
+
+inventoryForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await apiRequest(`${API_BASE}/inventory`, {
+      method: "POST",
+      body: JSON.stringify({
+        product: { productId: Number(inventoryProductSelect.value) },
+        quantity: Number(inventoryQtyInput.value || 0),
+      }),
+    });
+    showToast("Inventory added");
+    inventoryForm.reset();
+    await loadInventory();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+window.updateInventoryQty = async function (id, currentQty) {
+  const val = prompt("Enter new quantity:", currentQty);
+  if (val === null) return;
+  try {
+    await apiRequest(`${API_BASE}/inventory/${id}?quantity=${encodeURIComponent(val)}`, { method: "PUT" });
+    showToast("Quantity updated");
+    await loadInventory();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+};
+
+window.deleteInventory = async function (id) {
+  if (!confirm("Delete this inventory record?")) return;
+  try {
+    await apiRequest(`${API_BASE}/inventory/${id}`, { method: "DELETE" });
+    showToast("Inventory deleted");
+    await loadInventory();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+};
+
+document.getElementById("refresh-inventory").addEventListener("click", loadInventory);
+
+// ================= CARTS =================
+const cartForm = document.getElementById("cart-form");
+const cartCustomerSelect = document.getElementById("cart-customer");
+
+async function loadCarts() {
+  try {
+    const carts = await apiRequest(`${API_BASE}/carts`);
+    const tbody = document.getElementById("carts-tbody");
+    if (!carts.length) {
+      tbody.innerHTML = `<tr><td colspan="4">No carts found.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = carts
+      .map(
+        (c) => `
+        <tr>
+          <td>${c.id}</td>
+          <td>${c.customer ? escapeHtml(`${c.customer.firstName} ${c.customer.lastName}`) : "-"}</td>
+          <td>${c.createdAt ? new Date(c.createdAt).toLocaleString() : "-"}</td>
+          <td class="actions-cell">
+            <button class="btn danger" onclick="deleteCart(${c.id})">Delete</button>
+          </td>
+        </tr>`
+      )
+      .join("");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+cartForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await apiRequest(`${API_BASE}/carts/customer/${cartCustomerSelect.value}`, { method: "POST" });
+    showToast("Cart created");
+    cartForm.reset();
+    await loadCarts();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+window.deleteCart = async function (id) {
+  if (!confirm("Delete this cart?")) return;
+  try {
+    await apiRequest(`${API_BASE}/carts/${id}`, { method: "DELETE" });
+    showToast("Cart deleted");
+    await loadCarts();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+};
+
+document.getElementById("refresh-carts").addEventListener("click", loadCarts);
+
+// ================= ORDERS =================
+const orderForm = document.getElementById("order-form");
+const orderCustomerSelect = document.getElementById("order-customer");
+
+async function loadOrders() {
+  try {
+    const orders = await apiRequest(`${API_BASE}/orders`);
+    const tbody = document.getElementById("orders-tbody");
+    if (!orders.length) {
+      tbody.innerHTML = `<tr><td colspan="5">No orders found.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = orders
+      .map(
+        (o) => `
+        <tr>
+          <td>${o.id}</td>
+          <td>${o.customer ? escapeHtml(`${o.customer.firstName} ${o.customer.lastName}`) : "-"}</td>
+          <td>${escapeHtml(o.status)}</td>
+          <td>$${Number(o.totalAmount || 0).toFixed(2)}</td>
+          <td class="actions-cell">
+            <button class="btn edit" onclick="updateOrderStatus(${o.id}, '${escapeHtml(o.status)}')">Status</button>
+            <button class="btn danger" onclick="deleteOrder(${o.id})">Delete</button>
+          </td>
+        </tr>`
+      )
+      .join("");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+orderForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await apiRequest(`${API_BASE}/orders/customer/${orderCustomerSelect.value}`, { method: "POST" });
+    showToast("Order created");
+    orderForm.reset();
+    await loadOrders();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+window.updateOrderStatus = async function (id, currentStatus) {
+  const status = prompt("Enter new status (e.g. PENDING, SHIPPED, DELIVERED):", currentStatus);
+  if (!status) return;
+  try {
+    await apiRequest(`${API_BASE}/orders/${id}/status?status=${encodeURIComponent(status)}`, { method: "PUT" });
+    showToast("Order status updated");
+    await loadOrders();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+};
+
+window.deleteOrder = async function (id) {
+  if (!confirm("Delete this order?")) return;
+  try {
+    await apiRequest(`${API_BASE}/orders/${id}`, { method: "DELETE" });
+    showToast("Order deleted");
+    await loadOrders();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+};
+
+document.getElementById("refresh-orders").addEventListener("click", loadOrders);
+
+// Load new modules
+loadCustomers().then(() => {
+  loadInventory();
+  loadCarts();
+  loadOrders();
+});

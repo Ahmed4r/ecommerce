@@ -1,6 +1,7 @@
 package com.example.ecommerce.service;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -10,19 +11,26 @@ import org.springframework.stereotype.Service;
 
 import com.example.ecommerce.entity.Customer;
 import com.example.ecommerce.exceptions.ResourceNotFoundException;
+import com.example.ecommerce.repository.CartRepository;
 import com.example.ecommerce.repository.CustomerRepository;
+import com.example.ecommerce.repository.OrderRepository;
 
 @Service
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final CartRepository cartRepository;
+    private final OrderRepository orderRepository;
 
-    public CustomerService(CustomerRepository customerRepository) {
+    public CustomerService(CustomerRepository customerRepository, CartRepository cartRepository,
+            OrderRepository orderRepository) {
         this.customerRepository = customerRepository;
+        this.cartRepository = cartRepository;
+        this.orderRepository = orderRepository;
     }
 
     // public List<Customer> getAllCustomers() {
-    //     return customerRepository.findAll();
+    // return customerRepository.findAll();
     // }
 
     public Page<Customer> getAllCustomers(int pageNumber, int pageSize, String sortBy, String direction) {
@@ -47,48 +55,57 @@ public class CustomerService {
     }
 
     public Customer createCustomer(Customer customer) {
-        if (customer.getEmail() == null || customer.getEmail().isBlank()) {
-            throw new IllegalArgumentException("Customer email cannot be null or blank");
-        }
-        if (customerRepository.findByEmail(customer.getEmail()).isPresent()) {
+        String email = normalizeEmail(customer.getEmail());
+        if (customerRepository.existsByEmailIgnoreCase(email)) {
             throw new IllegalArgumentException("Customer email already exists");
         }
+        customer.setEmail(email);
         if (customer.getFirstName() == null || customer.getFirstName().isBlank()) {
             throw new IllegalArgumentException("Customer first name cannot be null or blank");
         }
-        String emailRegex = "^(?=.{1,64}@)[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*@"
-                + "[^-][A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*(\\.[A-Za-z]{2,})$";
-        if (!customer.getEmail().matches(emailRegex)) {
-            throw new IllegalArgumentException("Invalid email format");
-        }
-        if (customer.getPhone() != null
-                && !customer.getPhone().isBlank()
-                && !customer.getPhone().matches("^\\+?[1-9]\\d{7,14}$")) {
-
-            throw new IllegalArgumentException("Invalid phone number");
-        }
+        validatePhone(customer.getPhone());
 
         return customerRepository.save(customer);
     }
 
     public Customer updateCustomer(Long id, Customer customer) {
         Customer existing = getCustomerById(id);
+        String email = normalizeEmail(customer.getEmail());
+        if (customerRepository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
+            throw new IllegalArgumentException("Customer email already exists");
+        }
+        validatePhone(customer.getPhone());
+
         existing.setFirstName(customer.getFirstName());
         existing.setLastName(customer.getLastName());
-        existing.setEmail(customer.getEmail());
+        existing.setEmail(email);
         existing.setPhone(customer.getPhone());
         existing.setAddress(customer.getAddress());
         return customerRepository.save(existing);
     }
 
     public void deleteCustomer(Long id) {
-        if (id == null || !customerRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Customer not found with id: " + id);
+        if (id == null) {
+            throw new ResourceNotFoundException("Customer not found with id: null");
         }
-        if (customerRepository.existsById(id)) {
+        getCustomerById(id);
+        if (orderRepository.existsByCustomerId(id) || cartRepository.existsByCustomerId(id)) {
             throw new IllegalArgumentException(
                     "Cannot delete customer with id: " + id + " as it is associated with existing orders or carts.");
         }
         customerRepository.deleteById(id);
+    }
+
+    private String normalizeEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Customer email cannot be null or blank");
+        }
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private void validatePhone(String phone) {
+        if (phone != null && !phone.isBlank() && !phone.matches("^\\+?[1-9]\\d{7,14}$")) {
+            throw new IllegalArgumentException("Invalid phone number");
+        }
     }
 }

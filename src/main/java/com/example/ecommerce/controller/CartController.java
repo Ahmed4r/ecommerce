@@ -13,9 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.ecommerce.dto.RequestCartItem;
-import com.example.ecommerce.entity.Cart;
-import com.example.ecommerce.entity.CartItem;
+import com.example.ecommerce.dto.ApiDtos.CartItemResponse;
+import com.example.ecommerce.dto.ApiDtos.CartResponse;
+import com.example.ecommerce.dto.ApiDtos.RequestCartItem;
+import com.example.ecommerce.dto.ApiResponseMapper;
 import com.example.ecommerce.service.CartService;
 
 import jakarta.validation.Valid;
@@ -32,23 +33,26 @@ public class CartController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Cart>> getAllCarts() {
-        return ResponseEntity.ok(cartService.getAllCarts());
+    public ResponseEntity<List<CartResponse>> getAllCarts() {
+        return ResponseEntity.ok(cartService.getAllCarts().stream()
+                .map(ApiResponseMapper::toResponse)
+                .toList());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Cart> getCartById(@PathVariable Long id) {
-        return ResponseEntity.ok(cartService.getCartById(id));
+    public ResponseEntity<CartResponse> getCartById(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(cartService.getCartById(id)));
     }
 
     @GetMapping("/customer/{customerId}")
-    public ResponseEntity<Cart> getCartByCustomerId(@PathVariable Long customerId) {
-        return ResponseEntity.ok(cartService.getCartByCustomerId(customerId));
+    public ResponseEntity<CartResponse> getCartByCustomerId(@PathVariable Long customerId) {
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(cartService.getCartByCustomerId(customerId)));
     }
 
     @PostMapping("/customer/{customerId}")
-    public ResponseEntity<Cart> createCart(@PathVariable Long customerId) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(cartService.createCart(customerId));
+    public ResponseEntity<CartResponse> createCart(@PathVariable Long customerId) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponseMapper.toResponse(cartService.createCart(customerId)));
     }
 
     @DeleteMapping("/{id}")
@@ -58,17 +62,19 @@ public class CartController {
     }
 
     @PostMapping("/{cartId}/items")
-    public ResponseEntity<CartItem> addCartItem(
+    public ResponseEntity<CartItemResponse> addCartItem(
             @PathVariable Long cartId,
             @Valid @RequestBody RequestCartItem request) {
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(cartService.addCartItem(cartId, request));
+                .body(ApiResponseMapper.toResponse(cartService.addCartItem(cartId, request)));
     }
 
     @GetMapping("/{cartId}/items")
-    public ResponseEntity<List<CartItem>> getCartItems(@PathVariable Long cartId) {
-        return ResponseEntity.ok(cartService.getCartItems(cartId));
+    public ResponseEntity<List<CartItemResponse>> getCartItems(@PathVariable Long cartId) {
+        return ResponseEntity.ok(cartService.getCartItems(cartId).stream()
+                .map(ApiResponseMapper::toResponse)
+                .toList());
     }
 
     @DeleteMapping("/{cartId}/items/{itemId}")
@@ -78,11 +84,12 @@ public class CartController {
     }
 
     @PutMapping("/{cartId}/items/{itemId}")
-    public ResponseEntity<CartItem> updateCartQuantity(
+    public ResponseEntity<CartItemResponse> updateCartQuantity(
             @PathVariable Long cartId,
             @PathVariable Long itemId,
             @RequestParam Integer quantity) {
-        return ResponseEntity.ok(cartService.updateQuantity(cartId, itemId, quantity));
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(
+                cartService.updateQuantity(cartId, itemId, quantity)));
     }
 
     @PostMapping("/{cartId}/checkout")

@@ -2,6 +2,8 @@ package com.example.ecommerce.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,8 @@ import com.example.ecommerce.repository.OrderRepository;
 
 @Service
 public class OrderService {
+
+    private static final Set<String> ALLOWED_STATUSES = Set.of("PENDING", "SHIPPED", "DELIVERED");
 
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
@@ -64,7 +68,10 @@ public class OrderService {
 
     public Order updateOrderStatus(Long id, String status) {
         Order existing = getOrderById(id);
-        existing.setStatus(status);
+        if (status == null || !ALLOWED_STATUSES.contains(status.trim().toUpperCase(Locale.ROOT))) {
+            throw new IllegalArgumentException("Invalid order status. Allowed values: " + ALLOWED_STATUSES);
+        }
+        existing.setStatus(status.trim().toUpperCase(Locale.ROOT));
         return orderRepository.save(existing);
     }
 

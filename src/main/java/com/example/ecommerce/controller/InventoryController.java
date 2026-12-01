@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.ecommerce.dto.ApiDtos.InventoryResponse;
+import com.example.ecommerce.dto.ApiResponseMapper;
 import com.example.ecommerce.entity.Inventory;
 import com.example.ecommerce.service.InventoryService;
 
@@ -30,28 +32,31 @@ public class InventoryController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Inventory>> getAllInventory() {
-        return ResponseEntity.ok(inventoryService.getAllInventory());
+    public ResponseEntity<List<InventoryResponse>> getAllInventory() {
+        return ResponseEntity.ok(inventoryService.getAllInventory().stream()
+                .map(ApiResponseMapper::toResponse)
+                .toList());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Inventory> getInventoryById(@PathVariable Long id) {
-        return ResponseEntity.ok(inventoryService.getInventoryById(id));
+    public ResponseEntity<InventoryResponse> getInventoryById(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(inventoryService.getInventoryById(id)));
     }
 
     @GetMapping("/product/{productId}")
-    public ResponseEntity<Inventory> getByProductId(@PathVariable Long productId) {
-        return ResponseEntity.ok(inventoryService.getByProductId(productId));
+    public ResponseEntity<InventoryResponse> getByProductId(@PathVariable Long productId) {
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(inventoryService.getByProductId(productId)));
     }
 
     @PostMapping
-    public ResponseEntity<Inventory> createInventory(@Valid @RequestBody Inventory inventory) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(inventoryService.createInventory(inventory));
+    public ResponseEntity<InventoryResponse> createInventory(@Valid @RequestBody Inventory inventory) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponseMapper.toResponse(inventoryService.createInventory(inventory)));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Inventory> updateQuantity(@PathVariable Long id, @RequestParam Integer quantity) {
-        return ResponseEntity.ok(inventoryService.updateQuantity(id, quantity));
+    public ResponseEntity<InventoryResponse> updateQuantity(@PathVariable Long id, @RequestParam Integer quantity) {
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(inventoryService.updateQuantity(id, quantity)));
     }
 
     @DeleteMapping("/{id}")

@@ -3,16 +3,16 @@ package com.example.ecommerce.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.ecommerce.dto.ApiDtos.CategoryResponse;
+import com.example.ecommerce.dto.ApiResponseMapper;
 import com.example.ecommerce.entity.Category;
 import com.example.ecommerce.service.CategoryService;
 
 import jakarta.validation.Valid;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/v1/category")
@@ -32,14 +31,16 @@ public class CategoryController {
     }
 
     @GetMapping("/getAllCategory")
-    public ResponseEntity<List<Category>> getAllCategory() {
-        return ResponseEntity.status(HttpStatusCode.valueOf(200)).body(categoryService.getAllCategories());
+    public ResponseEntity<List<CategoryResponse>> getAllCategory() {
+        return ResponseEntity.ok(categoryService.getAllCategories().stream()
+                .map(ApiResponseMapper::toResponse)
+                .toList());
     }
 
     @PostMapping("/addCategory")
-    public ResponseEntity<Category> addCategory(@Valid @RequestBody Category entity) {
+    public ResponseEntity<CategoryResponse> addCategory(@Valid @RequestBody Category entity) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(categoryService.addCategory(entity));
+                .body(ApiResponseMapper.toResponse(categoryService.addCategory(entity)));
     }
 
     @DeleteMapping("/deleteCategory/{categoryId}")
@@ -49,15 +50,15 @@ public class CategoryController {
     }
 
     @GetMapping("/getCategoryById/{id}")
-    public ResponseEntity<Category> getCategoryById(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatusCode.valueOf(200)).body(categoryService.getCategoryById(id));
+    public ResponseEntity<CategoryResponse> getCategoryById(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(categoryService.getCategoryById(id)));
     }
 
     @PutMapping("/updateCategory/{id}")
-    public ResponseEntity<Category> updateCategory(
+    public ResponseEntity<CategoryResponse> updateCategory(
             @PathVariable Long id,
             @RequestBody Category category) {
-        return ResponseEntity.status(HttpStatusCode.valueOf(200)).body(categoryService.updateCategory(id, category));
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(categoryService.updateCategory(id, category)));
 
     }
 

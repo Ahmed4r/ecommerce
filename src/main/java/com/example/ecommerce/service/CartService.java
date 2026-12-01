@@ -9,7 +9,7 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.ecommerce.dto.RequestCartItem;
+import com.example.ecommerce.dto.ApiDtos.RequestCartItem;
 import com.example.ecommerce.entity.Cart;
 import com.example.ecommerce.entity.CartItem;
 import com.example.ecommerce.entity.Customer;
@@ -90,15 +90,15 @@ public class CartService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Cart not found with id: " + cartId));
 
-        Product product = productRepository.findById(request.getProductId())
+        Product product = productRepository.findById(request.productId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Product not found with id: " + request.getProductId()));
+                        "Product not found with id: " + request.productId()));
         Integer qty = inventoryRepository.getInventoryQuantity(product.getProductId());
         int availableStock = qty != null ? qty : 0;
         CartItem cartItem = cartItemRepository
-                .findByCart_IdAndProduct_ProductId(cartId, request.getProductId())
+                .findByCart_IdAndProduct_ProductId(cartId, request.productId())
                 .map(existingItem -> {
-                    int updatedQuantity = existingItem.getQuantity() + request.getQuantity();
+                    int updatedQuantity = existingItem.getQuantity() + request.quantity();
                     if (updatedQuantity > availableStock) {
                         throw new InsufficientStockException(
                                 "Not enough stock for product: " + product.getName()
@@ -108,12 +108,12 @@ public class CartService {
                     return existingItem;
                 })
                 .orElseGet(() -> {
-                    if (request.getQuantity() > availableStock) {
+                    if (request.quantity() > availableStock) {
                         throw new InsufficientStockException(
                                 "Not enough stock for product: " + product.getName()
                                         + " (available: " + availableStock + ")");
                     }
-                    return new CartItem(cart, product, request.getQuantity());
+                    return new CartItem(cart, product, request.quantity());
                 });
 
         return cartItemRepository.save(cartItem);

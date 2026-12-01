@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.ecommerce.dto.ApiDtos.ProductResponse;
+import com.example.ecommerce.dto.ApiResponseMapper;
 import com.example.ecommerce.entity.Product;
 import com.example.ecommerce.service.ProductService;
 
@@ -34,7 +36,7 @@ public class ProductController {
 
     // Get all products
     @GetMapping
-    public ResponseEntity<Page<Product>> getAllProducts(
+    public ResponseEntity<Page<ProductResponse>> getAllProducts(
             @PositiveOrZero @RequestParam(defaultValue = "0") int pageNumber,
             @Positive @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(defaultValue = "name") String sortBy,
@@ -42,7 +44,7 @@ public class ProductController {
 
     ) {
         return ResponseEntity.ok(productService.getAllProduct(
-                pageNumber, pageSize, sortBy, direction));
+                pageNumber, pageSize, sortBy, direction).map(ApiResponseMapper::toResponse));
     }
 
     // get products by category
@@ -51,7 +53,7 @@ public class ProductController {
 
     @GetMapping("/category/{categoryId}")
 
-    public ResponseEntity<Page<Product>> getProductsByCategory(
+    public ResponseEntity<Page<ProductResponse>> getProductsByCategory(
             @PathVariable Long categoryId,
             @PositiveOrZero @RequestParam(defaultValue = "0") int pageNumber,
             @Positive @RequestParam(defaultValue = "10") int pageSize,
@@ -61,12 +63,12 @@ public class ProductController {
     ) {
         return ResponseEntity.ok(productService.getProductsByCategory(
                 categoryId,
-                pageNumber, pageSize, sortBy, direction));
+                pageNumber, pageSize, sortBy, direction).map(ApiResponseMapper::toResponse));
     }
 
     // Search and filter products
     @GetMapping("/search")
-    public ResponseEntity<Page<Product>> searchProducts(
+    public ResponseEntity<Page<ProductResponse>> searchProducts(
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) String name,
@@ -76,29 +78,30 @@ public class ProductController {
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "asc") String direction) {
         return ResponseEntity.ok(productService.searchProducts(
-                minPrice, maxPrice, name, categoryId, pageNumber, pageSize, sortBy, direction));
+                minPrice, maxPrice, name, categoryId, pageNumber, pageSize, sortBy, direction)
+                .map(ApiResponseMapper::toResponse));
     }
 
     // Get product by ID
     @GetMapping("/{productId}")
-    public ResponseEntity<Product> getProductById(@PathVariable Long productId) {
-        return ResponseEntity.ok(productService.getProductById(productId));
+    public ResponseEntity<ProductResponse> getProductById(@PathVariable Long productId) {
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(productService.getProductById(productId)));
     }
 
     // Add product
     @PostMapping
-    public ResponseEntity<Product> addProduct(@Valid @RequestBody Product product) {
+    public ResponseEntity<ProductResponse> addProduct(@Valid @RequestBody Product product) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(productService.addProduct(product));
+                .body(ApiResponseMapper.toResponse(productService.addProduct(product)));
     }
 
     // Update product
     @PutMapping("/{productId}")
-    public ResponseEntity<Product> updateProduct(
+    public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable Long productId,
             @Valid @RequestBody Product product) {
 
-        return ResponseEntity.ok(productService.updateProduct(productId, product));
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(productService.updateProduct(productId, product)));
     }
 
     // Delete product

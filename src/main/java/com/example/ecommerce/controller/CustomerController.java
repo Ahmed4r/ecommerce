@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.ecommerce.dto.ApiDtos.CustomerResponse;
+import com.example.ecommerce.dto.ApiResponseMapper;
 import com.example.ecommerce.entity.Customer;
 import com.example.ecommerce.service.CustomerService;
 
@@ -31,27 +33,29 @@ public class CustomerController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<Customer>> getAllCustomers(
+    public ResponseEntity<Page<CustomerResponse>> getAllCustomers(
             @RequestParam(defaultValue = "0") int pageNumber,
             @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "ASC") String direction) {
-        return ResponseEntity.ok(customerService.getAllCustomers(pageNumber, pageSize, sortBy, direction));
+        return ResponseEntity.ok(customerService.getAllCustomers(pageNumber, pageSize, sortBy, direction)
+                .map(ApiResponseMapper::toResponse));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Customer> getCustomerById(@PathVariable Long id) {
-        return ResponseEntity.ok(customerService.getCustomerById(id));
+    public ResponseEntity<CustomerResponse> getCustomerById(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(customerService.getCustomerById(id)));
     }
 
     @PostMapping
-    public ResponseEntity<Customer> createCustomer(@Valid @RequestBody Customer customer) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(customerService.createCustomer(customer));
+    public ResponseEntity<CustomerResponse> createCustomer(@Valid @RequestBody Customer customer) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponseMapper.toResponse(customerService.createCustomer(customer)));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Customer> updateCustomer(@PathVariable Long id, @Valid @RequestBody Customer customer) {
-        return ResponseEntity.ok(customerService.updateCustomer(id, customer));
+    public ResponseEntity<CustomerResponse> updateCustomer(@PathVariable Long id, @Valid @RequestBody Customer customer) {
+        return ResponseEntity.ok(ApiResponseMapper.toResponse(customerService.updateCustomer(id, customer)));
     }
 
     @DeleteMapping("/{id}")

@@ -2,8 +2,10 @@ package com.example.ecommerce.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -54,5 +56,25 @@ class OrderServiceTest {
         assertEquals(new BigDecimal("12.75"), order.getTotalAmount());
         assertSame(order, orderItem.getOrder());
         verify(orderItemRepository).saveAll(List.of(orderItem));
+    }
+
+    @Test
+    void updateOrderStatusNormalizesAllowedStatus() {
+        Order order = new Order();
+        when(orderRepository.findById(8L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(order)).thenReturn(order);
+
+        Order result = orderService.updateOrderStatus(8L, " shipped ");
+
+        assertEquals("SHIPPED", result.getStatus());
+    }
+
+    @Test
+    void updateOrderStatusRejectsUnknownStatus() {
+        when(orderRepository.findById(8L)).thenReturn(Optional.of(new Order()));
+
+        assertThrows(IllegalArgumentException.class, () -> orderService.updateOrderStatus(8L, "UNKNOWN"));
+
+        verifyNoInteractions(orderItemRepository);
     }
 }

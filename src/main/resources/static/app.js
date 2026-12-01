@@ -1193,7 +1193,7 @@ window.viewOrderItems = async function (orderId) {
 
 window.updateOrderStatus = async function (id, currentStatus) {
   const status = prompt(
-    "Enter new status (e.g. PENDING, SHIPPED, DELIVERED):",
+    "Enter new status (PENDING, SHIPPED, or DELIVERED):",
     currentStatus
   );
 

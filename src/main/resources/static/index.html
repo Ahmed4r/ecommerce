@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,8 +8,10 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+
   <header class="topbar">
     <h1>E-Commerce Store Manager</h1>
+
     <nav class="tabs">
       <button class="tab active" data-tab="products">Products</button>
       <button class="tab" data-tab="categories">Categories</button>
@@ -20,66 +23,133 @@
   </header>
 
   <main class="container">
+
     <div id="toast" class="toast hidden"></div>
 
-    <!-- Products Section -->
+    <!-- ================= PRODUCTS ================= -->
+
     <section id="products-section" class="panel">
+
       <div class="panel-header">
         <h2>Products</h2>
         <button id="refresh-products" class="btn secondary">Refresh</button>
       </div>
 
       <form id="product-form" class="card form-grid">
+
         <input type="hidden" id="product-id" />
+
         <label>
           Name *
-          <input type="text" id="product-name" required maxlength="50" placeholder="e.g. Wireless Mouse" />
+          <input
+            type="text"
+            id="product-name"
+            required
+            maxlength="50"
+            placeholder="e.g. Wireless Mouse"
+          />
         </label>
+
         <label>
           Price *
-          <input type="number" id="product-price" required min="0" step="0.01" placeholder="29.99" />
+          <input
+            type="number"
+            id="product-price"
+            required
+            min="0"
+            step="0.01"
+            placeholder="29.99"
+          />
         </label>
+
         <label>
           Stock
-          <input type="number" id="product-stock" min="0" value="0" />
+          <input
+            type="number"
+            id="product-stock"
+            min="0"
+            value="0"
+          />
         </label>
+
         <label>
           Category *
           <select id="product-category" required>
             <option value="">Select category...</option>
           </select>
         </label>
+
         <label class="full">
           Description
-          <textarea id="product-description" rows="2" placeholder="Optional description"></textarea>
+          <textarea
+            id="product-description"
+            rows="2"
+            placeholder="Optional description"
+          ></textarea>
         </label>
+
         <div class="form-actions full">
-          <button type="submit" class="btn primary" id="product-submit-btn">Add Product</button>
-          <button type="button" class="btn secondary hidden" id="product-cancel-btn">Cancel</button>
+          <button type="submit" class="btn primary" id="product-submit-btn">
+            Add Product
+          </button>
+
+          <button
+            type="button"
+            class="btn secondary hidden"
+            id="product-cancel-btn"
+          >
+            Cancel
+          </button>
         </div>
+
       </form>
 
       <div class="table-wrap card">
+
         <div class="pagination-bar">
+
           <div class="pagination-controls">
+
             <label>
               Search
-              <input type="text" id="product-search-name" placeholder="Product name..." />
+              <input
+                type="text"
+                id="product-search-name"
+                placeholder="Product name..."
+              />
             </label>
+
             <label>
               Min $
-              <input type="number" id="product-min-price" min="0" step="0.01" placeholder="0" style="width: 80px;" />
+              <input
+                type="number"
+                id="product-min-price"
+                min="0"
+                step="0.01"
+                placeholder="0"
+                style="width: 80px;"
+              />
             </label>
+
             <label>
               Max $
-              <input type="number" id="product-max-price" min="0" step="0.01" placeholder="999" style="width: 80px;" />
+              <input
+                type="number"
+                id="product-max-price"
+                min="0"
+                step="0.01"
+                placeholder="999"
+                style="width: 80px;"
+              />
             </label>
+
             <label>
               Category
               <select id="product-category-filter">
                 <option value="">All Categories</option>
               </select>
             </label>
+
             <label>
               Sort by
               <select id="product-sort-by">
@@ -89,6 +159,7 @@
                 <option value="stock">Stock</option>
               </select>
             </label>
+
             <label>
               Order
               <select id="product-sort-dir">
@@ -96,6 +167,7 @@
                 <option value="desc">Desc</option>
               </select>
             </label>
+
             <label>
               Per page
               <select id="product-page-size">
@@ -104,13 +176,23 @@
                 <option value="20">20</option>
               </select>
             </label>
+
           </div>
+
           <div class="pagination-nav">
-            <button type="button" id="prev-page-btn" class="btn secondary">Prev</button>
+            <button type="button" id="prev-page-btn" class="btn secondary">
+              Prev
+            </button>
+
             <span id="page-info">Page 1 of 1</span>
-            <button type="button" id="next-page-btn" class="btn secondary">Next</button>
+
+            <button type="button" id="next-page-btn" class="btn secondary">
+              Next
+            </button>
           </div>
+
         </div>
+
         <table>
           <thead>
             <tr>
@@ -123,86 +205,72 @@
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody id="products-tbody"></tbody>
         </table>
+
       </div>
+
     </section>
 
-    <!-- Categories Section -->
+    <!-- ================= CATEGORIES ================= -->
+
     <section id="categories-section" class="panel hidden">
+
       <div class="panel-header">
         <h2>Categories</h2>
-        <button id="refresh-categories" class="btn secondary">Refresh</button>
+        <button id="refresh-categories" class="btn secondary">
+          Refresh
+        </button>
       </div>
 
       <form id="category-form" class="card form-grid">
+
         <input type="hidden" id="category-id" />
+
         <label>
           Name *
-          <input type="text" id="category-name" required placeholder="e.g. Electronics" />
+          <input
+            type="text"
+            id="category-name"
+            required
+            placeholder="e.g. Electronics"
+          />
         </label>
+
         <label>
           Description
-          <textarea id="category-description" rows="2" placeholder="Optional description"></textarea>
+          <textarea
+            id="category-description"
+            rows="2"
+            placeholder="Optional description"
+          ></textarea>
         </label>
+
         <div class="form-actions full">
-          <button type="submit" class="btn primary" id="category-submit-btn">Add Category</button>
-          <button type="button" class="btn secondary hidden" id="category-cancel-btn">Cancel</button>
+
+          <button
+            type="submit"
+            class="btn primary"
+            id="category-submit-btn"
+          >
+            Add Category
+          </button>
+
+          <button
+            type="button"
+            class="btn secondary hidden"
+            id="category-cancel-btn"
+          >
+            Cancel
+          </button>
+
         </div>
+
       </form>
 
       <div class="table-wrap card">
-        <div class="pagination-bar">
-          <div class="pagination-controls">
-            <label>
-              Search
-              <input type="text" id="product-search-name" placeholder="Product name..." />
-            </label>
-            <label>
-              Min $
-              <input type="number" id="product-min-price" min="0" step="0.01" placeholder="0" style="width: 80px;" />
-            </label>
-            <label>
-              Max $
-              <input type="number" id="product-max-price" min="0" step="0.01" placeholder="999" style="width: 80px;" />
-            </label>
-            <label>
-              Category
-              <select id="product-category-filter">
-                <option value="">All Categories</option>
-              </select>
-            </label>
-            <label>
-              Sort by
-              <select id="product-sort-by">
-                <option value="createdAt" selected>Created At</option>
-                <option value="name">Name</option>
-                <option value="price">Price</option>
-                <option value="stock">Stock</option>
-              </select>
-            </label>
-            <label>
-              Order
-              <select id="product-sort-dir">
-                <option value="asc">Asc</option>
-                <option value="desc">Desc</option>
-              </select>
-            </label>
-            <label>
-              Per page
-              <select id="product-page-size">
-                <option value="5">5</option>
-                <option value="10" selected>10</option>
-                <option value="20">20</option>
-              </select>
-            </label>
-          </div>
-          <div class="pagination-nav">
-            <button type="button" id="prev-page-btn" class="btn secondary">Prev</button>
-            <span id="page-info">Page 1 of 1</span>
-            <button type="button" id="next-page-btn" class="btn secondary">Next</button>
-          </div>
-        </div>
+
         <table>
           <thead>
             <tr>
@@ -212,87 +280,229 @@
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody id="categories-tbody"></tbody>
         </table>
+
       </div>
+
     </section>
 
-    <!-- Customers Section -->
+    <!-- ================= CUSTOMERS ================= -->
+
     <section id="customers-section" class="panel hidden">
+
       <div class="panel-header">
         <h2>Customers</h2>
-        <button id="refresh-customers" class="btn secondary">Refresh</button>
+        <button id="refresh-customers" class="btn secondary">
+          Refresh
+        </button>
       </div>
 
       <form id="customer-form" class="card form-grid">
+
         <input type="hidden" id="customer-id" />
+
         <label>
           First Name *
-          <input type="text" id="customer-first-name" required placeholder="John" />
+          <input
+            type="text"
+            id="customer-first-name"
+            required
+            placeholder="John"
+          />
         </label>
+
         <label>
           Last Name *
-          <input type="text" id="customer-last-name" required placeholder="Doe" />
+          <input
+            type="text"
+            id="customer-last-name"
+            required
+            placeholder="Doe"
+          />
         </label>
+
         <label>
           Email *
-          <input type="email" id="customer-email" required placeholder="john@example.com" />
+          <input
+            type="email"
+            id="customer-email"
+            required
+            placeholder="john@example.com"
+          />
         </label>
+
         <label>
           Phone
-          <input type="text" id="customer-phone" placeholder="+20..." />
+          <input
+            type="text"
+            id="customer-phone"
+            placeholder="+20..."
+          />
         </label>
+
         <label class="full">
           Address
-          <input type="text" id="customer-address" placeholder="Optional address" />
+          <input
+            type="text"
+            id="customer-address"
+            placeholder="Optional address"
+          />
         </label>
+
         <div class="form-actions full">
-          <button type="submit" class="btn primary" id="customer-submit-btn">Add Customer</button>
-          <button type="button" class="btn secondary hidden" id="customer-cancel-btn">Cancel</button>
+
+          <button
+            type="submit"
+            class="btn primary"
+            id="customer-submit-btn"
+          >
+            Add Customer
+          </button>
+
+          <button
+            type="button"
+            class="btn secondary hidden"
+            id="customer-cancel-btn"
+          >
+            Cancel
+          </button>
+
         </div>
+
       </form>
 
       <div class="table-wrap card">
+
+        <div class="pagination-bar">
+
+          <div class="pagination-controls">
+
+            <label>
+              Search
+              <input
+                type="text"
+                id="customer-search"
+                placeholder="Search by name or email..."
+              />
+            </label>
+
+            <label>
+              Sort by
+              <select id="customer-sort-by">
+                <option value="firstName">First Name</option>
+                <option value="lastName">Last Name</option>
+                <option value="email">Email</option>
+                <option value="phone">Phone</option>
+                <option value="createdAt">Created At</option>
+              </select>
+            </label>
+
+            <label>
+              Order
+              <select id="customer-sort-dir">
+                <option value="asc">Asc</option>
+                <option value="desc">Desc</option>
+              </select>
+            </label>
+
+            <label>
+              Per page
+              <select id="customer-page-size">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+              </select>
+            </label>
+
+          </div>
+
+          <div class="pagination-nav">
+
+            <button
+              type="button"
+              id="prev-page-customers"
+              class="btn secondary"
+            >
+              Prev
+            </button>
+
+            <span id="page-info-customers">Page 1 of 1</span>
+
+            <button
+              type="button"
+              id="next-page-customers"
+              class="btn secondary"
+            >
+              Next
+            </button>
+
+          </div>
+
+        </div>
+
         <table>
           <thead>
             <tr>
               <th>ID</th>
-              <th>Name</th>
+              <th>First Name</th>
+              <th>Last Name</th>
               <th>Email</th>
               <th>Phone</th>
               <th>Address</th>
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody id="customers-tbody"></tbody>
         </table>
+
       </div>
+
     </section>
 
-    <!-- Inventory Section -->
+    <!-- ================= INVENTORY ================= -->
+
     <section id="inventory-section" class="panel hidden">
+
       <div class="panel-header">
         <h2>Inventory</h2>
-        <button id="refresh-inventory" class="btn secondary">Refresh</button>
+        <button id="refresh-inventory" class="btn secondary">
+          Refresh
+        </button>
       </div>
 
       <form id="inventory-form" class="card form-grid">
+
         <label>
           Product *
           <select id="inventory-product" required>
             <option value="">Select product...</option>
           </select>
         </label>
+
         <label>
           Quantity *
-          <input type="number" id="inventory-quantity" required min="0" value="0" />
+          <input
+            type="number"
+            id="inventory-quantity"
+            required
+            min="0"
+            value="0"
+          />
         </label>
+
         <div class="form-actions full">
-          <button type="submit" class="btn primary">Add Inventory</button>
+          <button type="submit" class="btn primary">
+            Add Inventory
+          </button>
         </div>
+
       </form>
 
       <div class="table-wrap card">
+
         <table>
           <thead>
             <tr>
@@ -302,53 +512,79 @@
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody id="inventory-tbody"></tbody>
         </table>
+
       </div>
+
     </section>
 
-    <!-- Carts Section -->
+    <!-- ================= CARTS ================= -->
+
     <section id="carts-section" class="panel hidden">
+
       <div class="panel-header">
         <h2>Carts</h2>
-        <button id="refresh-carts" class="btn secondary">Refresh</button>
+        <button id="refresh-carts" class="btn secondary">
+          Refresh
+        </button>
       </div>
 
       <form id="cart-form" class="card form-grid">
+
         <label>
           Customer *
           <select id="cart-customer" required>
             <option value="">Select customer...</option>
           </select>
         </label>
+
         <div class="form-actions full">
-          <button type="submit" class="btn primary">Create Cart</button>
+          <button type="submit" class="btn primary">
+            Create Cart
+          </button>
         </div>
+
       </form>
 
       <form id="cart-item-form" class="card form-grid">
+
         <label>
           Cart *
           <select id="cart-item-cart" required>
             <option value="">Select cart...</option>
           </select>
         </label>
+
         <label>
           Product *
           <select id="cart-item-product" required>
             <option value="">Select product...</option>
           </select>
         </label>
+
         <label>
           Quantity *
-          <input type="number" id="cart-item-quantity" required min="1" value="1" />
+          <input
+            type="number"
+            id="cart-item-quantity"
+            required
+            min="1"
+            value="1"
+          />
         </label>
+
         <div class="form-actions full">
-          <button type="submit" class="btn primary">Add Item to Cart</button>
+          <button type="submit" class="btn primary">
+            Add Item to Cart
+          </button>
         </div>
+
       </form>
 
       <div class="table-wrap card">
+
         <table>
           <thead>
             <tr>
@@ -358,12 +594,18 @@
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody id="carts-tbody"></tbody>
         </table>
+
       </div>
 
       <div id="cart-items-card" class="table-wrap card hidden">
-        <h3 id="cart-items-title" style="margin-bottom: 0.75rem;">Cart Items</h3>
+
+        <h3 style="margin-bottom: 0.75rem;" id="cart-items-title">
+          Cart Items
+        </h3>
+
         <table>
           <thead>
             <tr>
@@ -374,31 +616,44 @@
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody id="cart-items-tbody"></tbody>
         </table>
+
       </div>
+
     </section>
 
-    <!-- Orders Section -->
+    <!-- ================= ORDERS ================= -->
+
     <section id="orders-section" class="panel hidden">
+
       <div class="panel-header">
         <h2>Orders</h2>
-        <button id="refresh-orders" class="btn secondary">Refresh</button>
+        <button id="refresh-orders" class="btn secondary">
+          Refresh
+        </button>
       </div>
 
       <form id="order-form" class="card form-grid">
+
         <label>
           Customer *
           <select id="order-customer" required>
             <option value="">Select customer...</option>
           </select>
         </label>
+
         <div class="form-actions full">
-          <button type="submit" class="btn primary">Create Order</button>
+          <button type="submit" class="btn primary">
+            Create Order
+          </button>
         </div>
+
       </form>
 
       <div class="table-wrap card">
+
         <table>
           <thead>
             <tr>
@@ -409,12 +664,33 @@
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody id="orders-tbody"></tbody>
         </table>
+
       </div>
+
+      <div id="order-items-card" class="table-wrap card hidden">
+        <h3 id="order-items-title" style="margin-bottom: 0.75rem;">Order Items</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Item ID</th>
+              <th>Product</th>
+              <th>Unit Price</th>
+              <th>Quantity</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="order-items-tbody"></tbody>
+        </table>
+      </div>
+
     </section>
+
   </main>
 
   <script src="app.js"></script>
+
 </body>
 </html>

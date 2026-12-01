@@ -2,6 +2,10 @@ package com.example.ecommerce.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.example.ecommerce.entity.Customer;
@@ -17,8 +21,24 @@ public class CustomerService {
         this.customerRepository = customerRepository;
     }
 
-    public List<Customer> getAllCustomers() {
-        return customerRepository.findAll();
+    // public List<Customer> getAllCustomers() {
+    //     return customerRepository.findAll();
+    // }
+
+    public Page<Customer> getAllCustomers(int pageNumber, int pageSize, String sortBy, String direction) {
+        if (!"ASC".equalsIgnoreCase(direction) && !"DESC".equalsIgnoreCase(direction)) {
+            throw new IllegalArgumentException("Invalid direction. Must be either 'ASC' or 'DESC'.");
+        }
+        List<String> allowedFields = List.of("firstName", "lastName", "email", "phone", "createdAt");
+
+        if (!allowedFields.contains(sortBy)) {
+            throw new IllegalArgumentException("Invalid sorting field");
+        }
+
+        Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
+        Pageable pageable = PageRequest.of(pageNumber, pageSize, sort);
+
+        return customerRepository.findAll(pageable);
     }
 
     public Customer getCustomerById(Long id) {

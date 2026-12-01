@@ -84,4 +84,10 @@ public class CartController {
             @RequestParam Integer quantity) {
         return ResponseEntity.ok(cartService.updateQuantity(cartId, itemId, quantity));
     }
+
+    @PostMapping("/{cartId}/checkout")
+    public ResponseEntity<Void> checkout(@PathVariable Long cartId) {
+        cartService.processCheckout(cartId);
+        return ResponseEntity.noContent().build();
+    }
 }

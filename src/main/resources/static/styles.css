@@ -11,6 +11,8 @@ body {
   line-height: 1.5;
 }
 
+/* ================= HEADER ================= */
+
 .topbar {
   background: #0f172a;
   color: #fff;
@@ -30,6 +32,7 @@ body {
 .tabs {
   display: flex;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .tab {
@@ -42,11 +45,17 @@ body {
   font-size: 0.9rem;
 }
 
+.tab:hover {
+  background: #1e293b;
+}
+
 .tab.active {
   background: #2563eb;
   color: #fff;
   border-color: #2563eb;
 }
+
+/* ================= LAYOUT ================= */
 
 .container {
   max-width: 1050px;
@@ -59,7 +68,14 @@ body {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
+  gap: 1rem;
 }
+
+.panel-header h2 {
+  font-size: 1.25rem;
+}
+
+/* ================= CARDS ================= */
 
 .card {
   background: #fff;
@@ -68,6 +84,8 @@ body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   margin-bottom: 1.25rem;
 }
+
+/* ================= FORMS ================= */
 
 .form-grid {
   display: grid;
@@ -87,6 +105,7 @@ body {
 .form-grid input,
 .form-grid select,
 .form-grid textarea {
+  width: 100%;
   padding: 0.5rem 0.65rem;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
@@ -112,8 +131,12 @@ body {
 
 .form-actions {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
+
+/* ================= BUTTONS ================= */
 
 .btn {
   padding: 0.5rem 1rem;
@@ -122,6 +145,7 @@ body {
   cursor: pointer;
   font-size: 0.9rem;
   font-weight: 500;
+  transition: background 0.2s, opacity 0.2s;
 }
 
 .btn.primary {
@@ -138,11 +162,19 @@ body {
   color: #1e293b;
 }
 
+.btn.secondary:hover {
+  background: #cbd5e1;
+}
+
 .btn.danger {
   background: #ef4444;
   color: #fff;
   padding: 0.3rem 0.65rem;
   font-size: 0.8rem;
+}
+
+.btn.danger:hover {
+  background: #dc2626;
 }
 
 .btn.edit {
@@ -152,8 +184,20 @@ body {
   font-size: 0.8rem;
 }
 
+.btn.edit:hover {
+  background: #d97706;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ================= TABLES ================= */
+
 .table-wrap {
   overflow-x: auto;
+  width: 100%;
 }
 
 table {
@@ -172,16 +216,75 @@ td {
 th {
   color: #64748b;
   font-weight: 600;
+  background: #f8fafc;
+}
+
+tbody tr:hover {
+  background: #f8fafc;
 }
 
 .actions-cell {
   display: flex;
-  gap: 0.4rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 130px;
 }
 
-.hidden {
-  display: none !important;
+/* ================= PAGINATION ================= */
+
+.pagination-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e2e8f0;
 }
+
+.pagination-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.pagination-controls label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.pagination-controls input,
+.pagination-controls select {
+  min-width: 120px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+.pagination-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+#page-info,
+#page-info-customers {
+  font-size: 0.85rem;
+  color: #475569;
+  min-width: 120px;
+  text-align: center;
+}
+
+/* ================= TOAST ================= */
 
 .toast {
   padding: 0.75rem 1rem;
@@ -201,48 +304,75 @@ th {
   color: #991b1b;
 }
 
-.pagination-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid #e2e8f0;
+/* ================= UTILITIES ================= */
+
+.hidden {
+  display: none !important;
 }
 
-.pagination-controls,
-.pagination-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex-wrap: wrap;
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tabs {
+    width: 100%;
+  }
+
+  .tab {
+    flex: 1;
+  }
+
+  .container {
+    margin: 1rem auto;
+  }
+
+  .panel-header {
+    flex-wrap: wrap;
+  }
 }
 
-.pagination-controls label {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.85rem;
-  color: #475569;
-}
+@media (max-width: 650px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 
-.pagination-controls select {
-  padding: 0.3rem 0.5rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  font-size: 0.85rem;
-}
+  .form-grid .full {
+    grid-column: auto;
+  }
 
-#page-info {
-  font-size: 0.85rem;
-  color: #475569;
-  min-width: 90px;
-  text-align: center;
-}
+  .pagination-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  .pagination-controls label {
+    min-width: 0;
+  }
+
+  .pagination-controls input,
+  .pagination-controls select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pagination-nav {
+    justify-content: space-between;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 600px;
+  }
 }

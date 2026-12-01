@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.ecommerce.entity.Order;
+import com.example.ecommerce.entity.OrderItem;
 import com.example.ecommerce.service.OrderService;
 
 @RestController
@@ -34,6 +35,11 @@ public class OrderController {
     @GetMapping("/{id}")
     public ResponseEntity<Order> getOrderById(@PathVariable Long id) {
         return ResponseEntity.ok(orderService.getOrderById(id));
+    }
+
+    @GetMapping("/{id}/items")
+    public ResponseEntity<List<OrderItem>> getOrderItems(@PathVariable Long id) {
+        return ResponseEntity.ok(orderService.getOrderItems(id));
     }
 
     @GetMapping("/customer/{customerId}")

@@ -1,23 +1,30 @@
 package com.example.ecommerce.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.ecommerce.entity.Customer;
 import com.example.ecommerce.entity.Order;
+import com.example.ecommerce.entity.OrderItem;
 import com.example.ecommerce.exceptions.ResourceNotFoundException;
 import com.example.ecommerce.repository.CustomerRepository;
+import com.example.ecommerce.repository.OrderItemRepository;
 import com.example.ecommerce.repository.OrderRepository;
 
 @Service
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
     private final CustomerRepository customerRepository;
 
-    public OrderService(OrderRepository orderRepository, CustomerRepository customerRepository) {
+    public OrderService(OrderRepository orderRepository, OrderItemRepository orderItemRepository,
+            CustomerRepository customerRepository) {
         this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
         this.customerRepository = customerRepository;
     }
 
@@ -37,9 +44,22 @@ public class OrderService {
     public Order createOrder(Long customerId) {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + customerId));
-        // TODO: Add @Transactional order placement logic (items, totalAmount, inventory
-        // deduction)
-        return orderRepository.save(new Order(customer, "PENDING", null));
+        return orderRepository.save(new Order(customer, "PENDING", BigDecimal.ZERO));
+    }
+
+    @Transactional
+    public Order createOrder(Long customerId, List<OrderItem> orderItems) {
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + customerId));
+
+        BigDecimal totalAmount = orderItems.stream()
+                .map(item -> item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        Order order = orderRepository.save(new Order(customer, "PENDING", totalAmount));
+        orderItems.forEach(item -> item.setOrder(order));
+        orderItemRepository.saveAll(orderItems);
+        return order;
     }
 
     public Order updateOrderStatus(Long id, String status) {
@@ -54,4 +74,10 @@ public class OrderService {
         }
         orderRepository.deleteById(id);
     }
+
+    public List<OrderItem> getOrderItems(Long orderId) {
+        Order order = getOrderById(orderId);
+        return orderItemRepository.findByOrder_Id(order.getId());
+    }
+
 }

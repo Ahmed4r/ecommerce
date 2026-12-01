@@ -33,6 +33,10 @@ public class ProductService {
         List<String> allowedFields = List.of(
                 "name", "price", "stock", "createdAt");
 
+        if (!"ASC".equalsIgnoreCase(direction) && !"DESC".equalsIgnoreCase(direction)) {
+            throw new IllegalArgumentException("Invalid direction. Must be either 'ASC' or 'DESC'.");
+        }
+
         if (!allowedFields.contains(sortBy)) {
             throw new IllegalArgumentException("Invalid sorting field");
         }

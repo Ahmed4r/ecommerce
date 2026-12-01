@@ -67,6 +67,12 @@ public class CartService {
     public void deleteCart(Long id) {
         if (id == null || !cartRepository.existsById(id)) {
             throw new ResourceNotFoundException("Cart not found with id: " + id);
+        } else {
+            List<CartItem> items = cartItemRepository.findByCartId(id);
+            if (!items.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Cannot delete cart with id: " + id + " as it has associated items.");
+            }
         }
         cartRepository.deleteById(id);
     }

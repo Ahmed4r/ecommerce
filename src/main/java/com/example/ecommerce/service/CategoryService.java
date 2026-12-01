@@ -40,6 +40,9 @@ public class CategoryService {
         if (category.getName() == null || category.getName().isBlank()) {
             throw new IllegalArgumentException("Category name cannot be null or blank");
         }
+        if (categoryRepository.existsByName(category.getName())) {
+            throw new IllegalArgumentException("Category name already exists");
+        }
 
         return categoryRepository.save(category);
     }

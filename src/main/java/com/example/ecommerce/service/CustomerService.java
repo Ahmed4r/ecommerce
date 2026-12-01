@@ -27,6 +27,27 @@ public class CustomerService {
     }
 
     public Customer createCustomer(Customer customer) {
+        if (customer.getEmail() == null || customer.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Customer email cannot be null or blank");
+        }
+        if (customerRepository.findByEmail(customer.getEmail()).isPresent()) {
+            throw new IllegalArgumentException("Customer email already exists");
+        }
+        if (customer.getFirstName() == null || customer.getFirstName().isBlank()) {
+            throw new IllegalArgumentException("Customer first name cannot be null or blank");
+        }
+        String emailRegex = "^(?=.{1,64}@)[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*@"
+                + "[^-][A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*(\\.[A-Za-z]{2,})$";
+        if (!customer.getEmail().matches(emailRegex)) {
+            throw new IllegalArgumentException("Invalid email format");
+        }
+        if (customer.getPhone() != null
+                && !customer.getPhone().isBlank()
+                && !customer.getPhone().matches("^\\+?[1-9]\\d{7,14}$")) {
+
+            throw new IllegalArgumentException("Invalid phone number");
+        }
+
         return customerRepository.save(customer);
     }
 
@@ -43,6 +64,10 @@ public class CustomerService {
     public void deleteCustomer(Long id) {
         if (id == null || !customerRepository.existsById(id)) {
             throw new ResourceNotFoundException("Customer not found with id: " + id);
+        }
+        if (customerRepository.existsById(id)) {
+            throw new IllegalArgumentException(
+                    "Cannot delete customer with id: " + id + " as it is associated with existing orders or carts.");
         }
         customerRepository.deleteById(id);
     }

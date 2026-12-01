@@ -88,20 +88,39 @@ public class ProductService {
 
     // update
     public Product updateProduct(Long productId, Product product) {
+        // Load current entity
         Product existing = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
+        // Load and validate target category
         Category category = categoryRepository.findById(product.getCategory().getId())
-                .orElseThrow(
-                        () -> new ResourceNotFoundException(
-                                "Category not found with id: " + product.getCategory().getId()));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Category not found with id: " + product.getCategory().getId()));
 
-        existing.setName(product.getName());
-        existing.setDescription(product.getDescription());
-        existing.setCategory(category);
-        existing.setStock(product.getStock());
-        existing.setPrice(product.getPrice());
+        boolean changed = false;
 
-        return productRepository.save(existing);
+        if (!java.util.Objects.equals(existing.getName(), product.getName())) {
+            existing.setName(product.getName());
+            changed = true;
+        }
+        if (!java.util.Objects.equals(existing.getDescription(), product.getDescription())) {
+            existing.setDescription(product.getDescription());
+            changed = true;
+        }
+        if (!java.util.Objects.equals(existing.getCategory(), category)) {
+            existing.setCategory(category);
+            changed = true;
+        }
+        if (!java.util.Objects.equals(existing.getStock(), product.getStock())) {
+            existing.setStock(product.getStock());
+            changed = true;
+        }
+        if (!java.util.Objects.equals(existing.getPrice(), product.getPrice())) {
+            existing.setPrice(product.getPrice());
+            changed = true;
+        }
+
+        // Persist only if something changed
+        return changed ? productRepository.save(existing) : existing;
     }
 
     public Page<Product> searchProducts(

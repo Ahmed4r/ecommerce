@@ -14,6 +14,7 @@ A full-stack E-Commerce REST API built with **Java 21**, **Spring Boot**, **Spri
 - **Category Management:** Full CRUD with unique category names and automatic timestamps.
 - **Product Management:**
   - Full CRUD with Bean Validation (`@NotBlank`, `@PositiveOrZero`, `@Size`).
+  - Optimized update logic: skips unnecessary `UPDATE` statements when the incoming data matches the existing entity, reducing DB load and avoiding redundant `@PreUpdate` triggers.
   - Pagination & sorting (`pageNumber`, `pageSize`, `sortBy`, `direction`).
   - Dynamic filtering & search using **JPA Specifications** (filter by name, price range, and category).
 - **Customer Management:** Full CRUD with email validation and uniqueness.
